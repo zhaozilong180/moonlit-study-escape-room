@@ -16,6 +16,11 @@
 import { buildDossier } from './vendor/makefun-game.ts';
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Resolve relative to this script's own directory, not process.cwd(),
+// so the run works regardless of the caller's working directory.
+const scriptDir = fileURLToPath(new URL('.', import.meta.url));
 
 const caps = {
   text_max_bytes: 163840,
@@ -30,11 +35,11 @@ try {
   mkdirSync(out, { recursive: true });
 
   // game/ -> <out>/game/
-  cpSync(join(process.cwd(), 'game'), join(out, 'game'), { recursive: true });
+  cpSync(join(scriptDir, 'game'), join(out, 'game'), { recursive: true });
 
   // screenshots/ -> <out>/screenshots/ (created even when empty)
   mkdirSync(join(out, 'screenshots'), { recursive: true });
-  const shots = join(process.cwd(), 'screenshots');
+  const shots = join(scriptDir, 'screenshots');
   try {
     cpSync(shots, join(out, 'screenshots'), { recursive: true });
   } catch {
