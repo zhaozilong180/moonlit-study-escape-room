@@ -2,267 +2,785 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>月光书房 · 密室逃脱</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#2b3a5e,#141b2e 70%);color:#eef2ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px}
-header{width:min(1180px,100%);display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-h1{font-size:26px;letter-spacing:4px}
-h1 span{color:#ffd98a}
-.hud{display:flex;gap:10px;font-size:14px}
-.hud div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px}
-button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;padding:7px 16px;background:linear-gradient(135deg,#ffd98a,#f2a65a);color:#3a2410;font-weight:700}
-button:hover{filter:brightness(1.07)}
-#stage{position:relative;width:min(1180px,100%);aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.12);background:linear-gradient(#31456e 0 62%,#5a4030 62% 63%,#7a5638 63%)}
-.wall{position:absolute;inset:0 0 37% 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 70px,transparent 70px 140px),linear-gradient(#3a5080,#2a3a5f)}
-.floor{position:absolute;left:0;right:0;bottom:0;height:37%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 110px),linear-gradient(#8a623f,#5f3f27);transform:perspective(500px) rotateX(18deg);transform-origin:top}
-.moonlight{position:absolute;left:6%;top:0;width:34%;height:100%;background:linear-gradient(105deg,transparent 30%,rgba(190,220,255,.16) 55%,transparent 80%);pointer-events:none}
-.hot{position:absolute;cursor:pointer;transition:filter .15s,transform .15s}
-.hot:hover{filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,217,138,.75))}
-.hot .tag{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);background:rgba(10,14,26,.85);padding:2px 10px;border-radius:999px;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none}
-.hot:hover .tag{opacity:1}
-/* window */
-#window{left:5%;top:7%;width:17%;height:44%;background:linear-gradient(#0d1b3a,#1d3566);border:10px solid #6b4a2f;border-radius:90px 90px 8px 8px;overflow:hidden}
-#window:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 68% 26%,#fff6d8 0 9%,rgba(255,246,216,.25) 16%,transparent 26%),radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 40% 15%,#fff,transparent),radial-gradient(2px 2px at 82% 55%,#fff,transparent),radial-gradient(2px 2px at 30% 65%,#fff,transparent)}
-#window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:8px;background:#6b4a2f;box-shadow:0 0 0 0}
-/* painting */
-#painting{left:28%;top:9%;width:19%;height:34%;background:linear-gradient(160deg,#f6d9a0,#e8a56b 55%,#7d9bb3);border:9px solid #c9a24b;border-radius:6px;box-shadow:0 14px 30px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-size:52px}
-#painting .code{position:absolute;inset:auto 0 6% 0;text-align:center;font-size:30px;font-weight:900;letter-spacing:10px;color:#5b2ee5;text-shadow:0 0 12px #b79cff;opacity:0;transition:opacity .6s}
-#painting.revealed .code{opacity:1}
-/* clock */
-#clock{left:52%;top:6%;width:9%;aspect-ratio:1;background:radial-gradient(circle,#fff8e6 58%,#e8d9b0 60%,#8a623f 62%);border-radius:50%;box-shadow:0 12px 26px rgba(0,0,0,.45)}
-#clock:before,#clock:after{content:"";position:absolute;left:50%;bottom:50%;background:#333;border-radius:4px;transform-origin:bottom}
-#clock:before{width:5px;height:32%;transform:rotate(215deg)}
-#clock:after{width:4px;height:42%;transform:rotate(35deg)}
-#clock i{position:absolute;left:50%;top:50%;width:10px;height:10px;background:#c0392b;border-radius:50%;transform:translate(-50%,-50%)}
-/* bookshelf + cabinet */
-#shelf{left:3.5%;bottom:20%;width:20%;height:34%;background:linear-gradient(#7a5233,#5f3f27);border-radius:8px;padding:10px;box-shadow:0 18px 34px rgba(0,0,0,.45)}
-#shelf .row{height:46%;border-bottom:8px solid #4c3220;display:flex;align-items:flex-end;gap:5px;padding:0 6px}
-.book{flex:1;border-radius:3px 3px 0 0}
-#cabinet{left:27%;bottom:19%;width:15%;height:30%;background:linear-gradient(#8a5f3a,#6b4629);border-radius:8px;box-shadow:0 18px 34px rgba(0,0,0,.45)}
-#cabinet:before{content:"";position:absolute;inset:8% 8% 52% 8%;background:rgba(255,240,200,.14);border:3px solid rgba(0,0,0,.25);border-radius:5px}
-#cabinet:after{content:"🔒";position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:30px}
-#cabinet.open:after{content:"🗝️"}
-/* desk + lamp + drawer keypad */
-#desk{left:46%;bottom:18%;width:24%;height:26%}
-#desk .top{position:absolute;left:0;right:0;top:0;height:14%;background:linear-gradient(#a4744a,#7d5636);border-radius:8px}
-#desk .body{position:absolute;left:4%;right:4%;top:14%;bottom:0;background:linear-gradient(#7d5636,#5c3d24);border-radius:0 0 10px 10px}
-#lamp{position:absolute;left:6%;top:-58%;font-size:64px;filter:grayscale(.6) brightness(.75)}
-#lamp.on{filter:none;text-shadow:0 0 34px #b79cff}
-#drawer{position:absolute;right:6%;top:22%;width:44%;height:34%;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.18);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px}
-#drawer.open{background:rgba(255,217,138,.28)}
-/* safe */
-#safe{right:20.5%;bottom:19%;width:11%;height:24%;background:linear-gradient(145deg,#4b5568,#2c3342);border-radius:12px;box-shadow:0 18px 34px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
-#safe .dial{width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#dfe6f2 0 34%,#9aa7bd 36% 60%,#5b677c 62%);display:flex;align-items:center;justify-content:center;font-size:26px;color:#223}
-#safe.open{background:linear-gradient(145deg,#6d7c94,#3c465a)}
-/* door */
-#door{right:3%;bottom:17%;width:15%;height:66%;background:linear-gradient(90deg,#6e4a2e,#8a5f3a 45%,#6e4a2e);border:8px solid #4c3220;border-bottom:none;border-radius:12px 12px 0 0;box-shadow:-14px 0 34px rgba(0,0,0,.4);transition:transform 1s;transform-origin:left}
-#door:before{content:"";position:absolute;inset:6% 12% 55% 12%;border:3px solid rgba(0,0,0,.28);border-radius:8px}
-#door:after{content:"";position:absolute;inset:52% 12% 8% 12%;border:3px solid rgba(0,0,0,.28);border-radius:8px}
-#door .knob{position:absolute;left:9%;top:47%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9b0,#c9a24b);z-index:2}
-#door .locks{position:absolute;left:4%;top:36%;font-size:24px;z-index:2;line-height:1.5}
-#door.open{transform:perspective(700px) rotateY(-72deg)}
-#doorGlow{position:absolute;right:3%;bottom:17%;width:15%;height:66%;background:linear-gradient(#fff3cf,#ffd98a);opacity:0;transition:opacity 1s}
-#doorGlow.on{opacity:1}
-/* vent, rug, plant */
-#vent{left:64%;top:10%;width:7%;height:11%;background:repeating-linear-gradient(#8b98ad 0 5px,#5b677c 5px 10px);border:4px solid #46536a;border-radius:6px}
-#rug{left:30%;bottom:3.5%;width:34%;height:11%;background:radial-gradient(ellipse,#a33e4f 0 55%,#7c2b3a 57% 75%,#d9a05b 77% 82%,#7c2b3a 84%);border-radius:50%;transition:transform .5s}
-#rug.lifted{transform:rotate(-4deg) translateX(-6%)}
-#plant{left:23.2%;bottom:16%;font-size:58px;z-index:3}
-#cat{right:17%;bottom:4%;font-size:44px}
-/* bottom bar */
-#bar{width:min(1180px,100%);margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:12px}
-#msg{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:13px 18px;font-size:16px;line-height:1.55;min-height:56px}
-#inv{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:9px 14px}
-#inv b{font-size:13px;color:#ffd98a;white-space:nowrap}
-.slot{width:52px;height:52px;border-radius:13px;background:rgba(0,0,0,.28);border:2px dashed rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:27px;cursor:pointer;position:relative}
-.slot.full{border-style:solid;border-color:#ffd98a;background:rgba(255,217,138,.15)}
-.slot.sel{outline:3px solid #7ee0c3;transform:translateY(-3px)}
-.slot small{position:absolute;bottom:-17px;font-size:10px;color:#cdd8f5;white-space:nowrap}
-/* overlays */
-.overlay{position:fixed;inset:0;background:rgba(8,11,20,.72);display:none;align-items:center;justify-content:center;z-index:9;backdrop-filter:blur(3px)}
-.overlay.show{display:flex}
-.card{background:linear-gradient(160deg,#fdf6e3,#f3e2bb);color:#3a2a16;border-radius:24px;padding:30px 34px;width:min(480px,92vw);text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-.card h2{font-size:30px;letter-spacing:3px;margin-bottom:12px}
-.card p{line-height:1.8;margin-bottom:18px}
-.card .big{font-size:64px;margin-bottom:8px}
-#padDisplay{font-size:38px;letter-spacing:14px;background:#223;color:#7ee0c3;border-radius:12px;padding:8px 0 8px 14px;margin-bottom:14px;font-family:monospace}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.pad button{font-size:22px;padding:13px 0;border-radius:13px;background:#fff8ea;color:#3a2a16;border:2px solid #e0c491}
-#dialNum{font-size:76px;font-weight:900;color:#5b2ee5}
-.dialBtns{display:flex;gap:10px;justify-content:center;margin:12px 0}
-.dialBtns button{font-size:20px;padding:10px 22px}
-#dialSeq{font-size:20px;letter-spacing:6px;min-height:28px;margin-bottom:10px}
-@media(max-width:760px){#bar{grid-template-columns:1fr}h1{font-size:19px}#painting{font-size:30px}#plant{font-size:38px}#lamp{font-size:38px}}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:#05070f;overflow:hidden;font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#cfe0ff}
+#wrap{position:relative;width:100vw;height:100vh;background:
+ radial-gradient(ellipse 60% 40% at 70% 12%,rgba(150,180,255,.10),transparent 70%),
+ radial-gradient(ellipse 50% 35% at 20% 80%,rgba(90,120,200,.06),transparent 70%),
+ linear-gradient(180deg,#0a1024 0%,#0a0f22 45%,#070b18 100%)}
+#moon{position:absolute;top:6%;right:9%;width:110px;height:110px;border-radius:50%;
+ background:radial-gradient(circle at 38% 35%,#fdfbe8,#e8e2b8 55%,#c9c394);
+ box-shadow:0 0 60px 24px rgba(220,225,255,.22),0 0 160px 60px rgba(180,200,255,.10);z-index:1}
+#moon::after{content:"";position:absolute;top:20%;left:55%;width:18px;height:18px;border-radius:50%;background:rgba(180,175,140,.35);box-shadow:-14px 22px 0 -3px rgba(180,175,140,.3),8px 34px 0 -6px rgba(180,175,140,.25)}
+#winlight{position:absolute;top:0;right:14%;width:200px;height:52%;z-index:0;
+ background:linear-gradient(115deg,rgba(160,190,255,.13),rgba(160,190,255,.03) 60%,transparent);
+ clip-path:polygon(0 0,100% 0,72% 100%,22% 100%)}
+#winframe{position:absolute;top:9%;right:8%;width:170px;height:330px;border-radius:8px;z-index:0;
+ background:linear-gradient(180deg,rgba(120,150,220,.14),rgba(60,80,140,.05));
+ border:6px solid #141c33;box-shadow:inset 0 0 30px rgba(140,170,255,.12),0 0 24px rgba(120,150,220,.10)}
+#winframe::before{content:"";position:absolute;top:48%;left:-6px;right:-6px;height:6px;background:#141c33}
+#winframe::after{content:"";position:absolute;top:-6px;left:47%;bottom:-6px;width:6px;background:#141c33}
+#floor{position:absolute;bottom:0;left:0;right:0;height:26%;z-index:1;
+ background:linear-gradient(180deg,#0e1530 0%,#0a0f22 100%);
+ border-top:3px solid #1a2440}
+#floor::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:rgba(150,180,255,.18)}
+#floor::after{content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 78px,rgba(90,115,180,.12) 78px 80px)}
+#wall{position:absolute;inset:0 0 26% 0;z-index:0;background:
+ radial-gradient(ellipse 80% 60% at 50% 30%,rgba(70,100,180,.08),transparent 75%),
+ repeating-linear-gradient(180deg,rgba(90,115,180,.045) 0 26px,transparent 26px 28px)}
+.furn{position:absolute;z-index:2;cursor:pointer;transition:filter .2s,transform .15s}
+.furn:hover{filter:brightness(1.25) drop-shadow(0 0 8px rgba(180,200,255,.35))}
+.furn.used{cursor:default;filter:none;transform:none}
+.furn.used:hover{filter:none}
+.hot{position:absolute;z-index:3;cursor:pointer}
+.label{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;
+ color:rgba(200,215,255,.55);text-shadow:0 0 6px #0a0f22;padding-top:4px;white-space:nowrap;pointer-events:none}
+
+/* 大门 */
+#door{left:2%;bottom:24%;width:180px;height:430px;background:linear-gradient(180deg,#3a2a1c,#241a10 70%,#1a120a);
+ border:7px solid #120c06;border-radius:10px 10px 0 0;box-shadow:0 0 40px rgba(0,0,0,.7),inset 0 0 25px rgba(0,0,0,.5)}
+#door::before{content:"";position:absolute;inset:14px;border:3px solid rgba(255,220,160,.15);border-radius:4px}
+#doorPanel{position:absolute;inset:30px;border-radius:4px;
+ background:repeating-linear-gradient(90deg,rgba(255,220,160,.06) 0 30px,rgba(0,0,0,.18) 30px 62px)}
+#lockGold{position:absolute;right:-14px;top:38%;width:44px;height:56px;border-radius:6px;
+ background:linear-gradient(160deg,#f5d97a,#b8912f);border:3px solid #6e5315;box-shadow:0 0 14px rgba(245,217,122,.45)}
+#lockGold.open{background:linear-gradient(160deg,#3c3c3c,#1c1c1c);box-shadow:none;border-color:#111}
+#lockGold::after{content:"🔒";font-size:22px;position:absolute;top:50%;left:50%;transform:translate(-50%,-52%)}
+#lockGold.open::after{content:"🔓"}
+#bolt{position:absolute;right:-38px;top:62%;width:52px;height:20px;border-radius:4px;
+ background:linear-gradient(180deg,#8a94ab,#4a5163);border:2px solid #23293a;transition:left .25s}
+#bolt.on{right:-16px;background:linear-gradient(180deg,#b64040,#5c1d1d)}
+#bolt::after{content:"门闩";font-size:10px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#cdd6e8}
+
+/* 挂钟 */
+#clock{left:26%;top:6%;width:96px;height:130px;border-radius:48px 48px 10px 10px;
+ background:linear-gradient(180deg,#4a3620,#2a1d10);border:5px solid #17100a;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#clockFace{position:absolute;inset:12px 12px 26px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#e9e4cf,#c9c2a4 70%,#a8a288);box-shadow:inset 0 0 10px rgba(0,0,0,.4)}
+#clockFace::before,#clockFace::after,#clockFace span{content:"";position:absolute;left:50%;bottom:50%;transform-origin:bottom center;background:#2c2620;border-radius:2px}
+#clockFace::before{width:3px;height:26px;transform:translateX(-50%) rotate(42deg)}
+#clockFace::after{width:2px;height:36px;transform:translateX(-50%) rotate(237deg)}
+#clockFace span{width:0;height:0;background:none;bottom:6px;left:50%;transform:translateX(-50%);font-size:0}
+.clockNums{position:absolute;inset:12px 12px 26px;border-radius:50%;font-size:9px;color:#5a5245}
+.clockNums b{position:absolute;font-weight:normal}
+.clockNums b:nth-child(1){top:4px;left:50%;transform:translateX(-50%)}
+.clockNums b:nth-child(2){right:5px;top:50%;transform:translateY(-50%)}
+.clockNums b:nth-child(3){bottom:4px;left:50%;transform:translateX(-50%)}
+.clockNums b:nth-child(4){left:5px;top:50%;transform:translateY(-50%)}
+#pend{position:absolute;left:50%;bottom:4px;width:8px;height:38px;margin-left:-4px;background:#6e5315;border-radius:4px}
+#pend::after{content:"";position:absolute;bottom:-8px;left:-6px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f5d97a,#b8912f)}
+#clockLabel{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:11px;color:#c8b98a;letter-spacing:1px}
+#clockHand7{position:absolute;left:50%;bottom:50%;width:3px;height:24px;margin-left:-1.5px;transform-origin:bottom center;transform:rotate(210deg);background:#1c1610}
+#clockHandMin{position:absolute;left:50%;bottom:50%;width:2px;height:32px;margin-left:-1px;transform-origin:bottom center;transform:rotate(210deg);background:#443828}
+#clockPulse{position:absolute;inset:8px 8px 22px;border-radius:50%;pointer-events:none;animation:clockPulse 3s infinite}
+@keyframes clockPulse{0%,100%{box-shadow:inset 0 0 0 rgba(245,217,122,0)}50%{box-shadow:inset 0 0 14px rgba(245,217,122,.35)}}
+
+/* 油画 */
+#painting{left:44%;top:8%;width:190px;height:140px;background:linear-gradient(180deg,#5a4426,#3a2c18);
+ border:6px solid #17100a;border-radius:3px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#paintInner{position:absolute;inset:8px;overflow:hidden;background:linear-gradient(180deg,#1b2a55 0%,#2c3f77 45%,#31456f 60%,#1a2440 100%)}
+#paintSun{position:absolute;top:14px;left:24px;width:34px;height:34px;border-radius:50%;
+ background:radial-gradient(circle,#ffe9a0,#e8b74f 60%,transparent 75%);box-shadow:0 0 16px rgba(255,220,120,.6);transition:opacity .6s,transform .6s}
+#paintHill{position:absolute;bottom:0;left:-10%;width:120%;height:44%;background:linear-gradient(180deg,#233a2a,#16251c);border-radius:60% 40% 0 0}
+#paintHill2{position:absolute;bottom:0;right:-20%;width:70%;height:32%;background:#1a2c22;border-radius:50% 50% 0 0}
+#paintMist{position:absolute;inset:0;background:linear-gradient(180deg,rgba(150,180,255,.12),transparent 50%)}
+#uvCode{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-size:44px;font-weight:bold;letter-spacing:8px;color:#7dfcff;opacity:0;transition:opacity .8s;
+ text-shadow:0 0 14px #7dfcff,0 0 30px #38d0ff}
+#painting.uv #uvCode{opacity:1;animation:uvGlow 1.6s infinite alternate}
+@keyframes uvGlow{from{text-shadow:0 0 10px #7dfcff}to{text-shadow:0 0 22px #7dfcff,0 0 44px #38d0ff}}
+#painting.uv #paintSun{opacity:.12;filter:blur(2px)}
+
+/* 书柜 */
+#bookcase{left:60%;bottom:24%;width:230px;height:330px;background:linear-gradient(180deg,#3a2a1c,#221708);
+ border:6px solid #17100a;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#bookcase::before{content:"";position:absolute;left:8px;right:8px;top:32%;height:5px;background:#17100a}
+#bookcase::after{content:"";position:absolute;left:8px;right:8px;top:66%;height:5px;background:#17100a}
+.shelf{position:absolute;left:12px;right:12px;height:calc(32% - 8px);overflow:hidden}
+.shelf i{display:inline-block;width:13px;height:78%;margin:6px 2px 0;border-radius:2px 2px 0 0;
+ box-shadow:inset -2px 0 0 rgba(0,0,0,.4),0 0 2px rgba(0,0,0,.5)}
+.s1 i:nth-child(4n+1){background:#7a3b4c;height:66%}.s1 i:nth-child(4n+2){background:#3b5a7a;height:78%;transform:rotate(6deg)}
+.s1 i:nth-child(4n+3){background:#4c7a52;height:72%}.s1 i:nth-child(4n+4){background:#7a6a3b;height:64%;transform:rotate(-4deg)}
+.s2 i:nth-child(4n+1){background:#5a3b7a;height:74%}.s2 i:nth-child(4n+2){background:#7a4a3b;height:64%;transform:rotate(5deg)}
+.s2 i:nth-child(4n+3){background:#3b6a7a;height:78%}.s2 i:nth-child(4n+4){background:#6a7a3b;height:68%}
+.s3 i:nth-child(4n+1){background:#7a5a3b;height:70%}.s3 i:nth-child(4n+2){background:#3b4a7a;height:76%;transform:rotate(-5deg)}
+.s3 i:nth-child(4n+3){background:#527a4c;height:62%}.s3 i:nth-child(4n+4){background:#7a3b5a;height:74%}
+#cupboard{left:60.5%;bottom:25%;width:200px;height:100px;border-radius:4px;background:linear-gradient(180deg,#2c2013,#1a120a);border:3px solid #100b06;box-shadow:inset 0 0 12px rgba(0,0,0,.5);z-index:3}
+#cupboard::before{content:"";position:absolute;left:50%;top:4px;bottom:4px;width:3px;background:#100b06}
+#cupDoor1,#cupDoor2{position:absolute;top:0;bottom:0;width:49.5%;background:linear-gradient(180deg,rgba(255,220,160,.05),transparent);transition:transform .4s}
+#cupDoor2{right:0;transform-origin:right}
+#cupDoor1{left:0;transform-origin:left}
+#cupboard.locked #cupDoor1{transform:perspective(200px) rotateY(0)}
+#cupboard.open #cupDoor1{transform:perspective(200px) rotateY(-110deg)}
+#cupboard.open #cupDoor2{transform:perspective(200px) rotateY(110deg)}
+.cupHandle{position:absolute;top:50%;width:5px;height:16px;border-radius:3px;background:#c9b06a}
+.cupHandle.h1{left:47%}.cupHandle.h2{right:47%}
+#dialHandleItem{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:22px;filter:drop-shadow(0 0 8px rgba(255,230,150,.6))}
+
+/* 抽屉 */
+#desk{left:44%;bottom:24%;width:150px;height:120px;background:linear-gradient(180deg,#3a2a1c,#221708);
+ border:5px solid #17100a;border-radius:6px}
+#drawer{position:absolute;left:12px;right:12px;top:14px;height:44px;border-radius:3px;
+ background:linear-gradient(180deg,#4a3620,#2c1f10);border:2px solid #17100a;transition:transform .35s;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+#drawer::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:6px;margin:-3px 0 0 -17px;border-radius:3px;background:#c9b06a}
+#drawer.open{transform:translateY(34px)}
+#drawerKey{position:absolute;left:50%;top:38%;transform:translateX(-50%) rotate(20deg);font-size:22px;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 8px rgba(200,220,255,.7))}
+#drawer.open #drawerKey{opacity:1}
+#deskLegL,#deskLegR{position:absolute;bottom:-34px;width:10px;height:34px;background:#1a120a}
+#deskLegL{left:8px}#deskLegR{right:8px}
+#deskTop{position:absolute;left:-6px;right:-6px;top:-14px;height:16px;background:linear-gradient(180deg,#4a3620,#3a2a1c);border-radius:4px;border:2px solid #17100a}
+
+/* 保险柜 */
+#safe{left:80%;bottom:24%;width:130px;height:180px;border-radius:8px;
+ background:linear-gradient(150deg,#39404f,#1e222c 70%);border:5px solid #12141c;box-shadow:0 8px 26px rgba(0,0,0,.7),inset 0 0 20px rgba(120,140,200,.08)}
+#safeDoor{position:absolute;inset:10px;border-radius:5px;background:linear-gradient(150deg,#2c3240,#191c26);border:3px solid #12141c;transition:transform .5s;transform-origin:left}
+#safe.open #safeDoor{transform:perspective(300px) rotateY(-100deg)}
+#safeHandle{position:absolute;right:14px;top:50%;margin-top:-16px;width:16px;height:32px;border-radius:8px;background:#8a94ab;border:2px solid #3a4152}
+#dialMount{position:absolute;left:16px;top:38px;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#3a4152,#1a1d27);border:4px solid #12141c;display:flex;align-items:center;justify-content:center}
+#dialMount::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#8a94ab}
+#dialMount.empty::after{display:none}
+#dialMount.has::before{content:"⟳";position:relative;font-size:26px;color:#f5d97a;z-index:2}
+#safeGold{position:absolute;left:34px;top:100px;font-size:26px;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 10px rgba(255,220,120,.8))}
+#safe.open #safeGold{opacity:1}
+#safeShelf{position:absolute;inset:10px;border-bottom:2px solid #12141c;height:70%;pointer-events:none}
+
+/* 地毯 */
+#rug{left:18%;bottom:2%;width:250px;height:90px;border-radius:50%/50%;
+ background:radial-gradient(ellipse at 50% 40%,#6e2a34,#4c1c26 55%,#33121a);
+ box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 0 24px rgba(0,0,0,.4)}
+#rug::before{content:"";position:absolute;inset:12px;border-radius:50%/50%;border:3px dashed rgba(220,180,140,.35)}
+#rug::after{content:"☁";position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);font-size:26px;opacity:.35}
+#rugLifted{position:absolute;left:18%;bottom:10%;width:250px;height:70px;border-radius:50%/50%;background:linear-gradient(180deg,#5c242e,#3a1520);transform:rotate(-8deg) scaleY(.4);box-shadow:0 -4px 10px rgba(0,0,0,.5);opacity:0;transition:opacity .4s;z-index:2}
+#rug.open ~ #rugLifted{opacity:1}
+#screwdriver{position:absolute;left:31%;bottom:6%;font-size:24px;transform:rotate(-30deg);opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 8px rgba(255,255,255,.35));z-index:2}
+#screwdriver.show{opacity:1}
+
+/* 通风口 */
+#vent{right:8%;top:8%;width:70px;height:60px;border-radius:4px;
+ background:linear-gradient(180deg,#39404f,#20242e);border:3px solid #12141c;box-shadow:inset 0 0 8px rgba(0,0,0,.6)}
+#vent::before{content:"";position:absolute;inset:6px;background:repeating-linear-gradient(180deg,#59606f 0 4px,#1a1d27 4px 9px);border-radius:2px;transition:opacity .4s}
+#vent.open::before{opacity:0}
+#vent.open{background:#0c0f18}
+#ventFUSE{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(14deg);font-size:20px;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 8px rgba(255,180,80,.8))}
+#vent.open #ventFUSE{opacity:1}
+#ventScrews{position:absolute;top:-3px;left:-3px;font-size:9px;color:#8a94ab;letter-spacing:6px}
+#ventScrews2{position:absolute;bottom:-3px;right:-3px;font-size:9px;color:#8a94ab;letter-spacing:6px}
+
+/* 台灯 */
+#lamp{left:36%;bottom:24%;width:120px;height:170px;z-index:2}
+#lampShade{position:absolute;top:0;left:50%;width:110px;height:56px;margin-left:-55px;border-radius:14px 14px 4px 4px;
+ background:linear-gradient(180deg,#3c3454,#251f38);border:3px solid #17122a;transition:background .6s,box-shadow .6s,background-color .6s}
+#lamp.on #lampShade{background:linear-gradient(180deg,#5e3fa8,#7d5ad4);box-shadow:0 0 30px rgba(150,90,230,.5),inset 0 0 20px rgba(190,150,255,.4)}
+#lampNeck{position:absolute;top:52px;left:50%;width:8px;height:60px;margin-left:-4px;background:#17122a;border-radius:4px}
+#lampBase{position:absolute;bottom:0;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:8px;background:linear-gradient(180deg,#2a2340,#1a1530);border:2px solid #17122a}
+#lampBase::after{content:"";position:absolute;left:50%;top:-10px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle,#5e56a0,#2a2340);border:2px solid #17122a}
+#fuseSlot{position:absolute;left:50%;top:-2px;transform:translateX(-50%);font-size:13px;letter-spacing:1px;color:#9a8fd0;opacity:0;transition:opacity .4s}
+#lamp.on #fuseSlot{opacity:1}
+#uvBeam{position:absolute;left:60%;top:20%;width:0;height:0;opacity:0;transition:opacity .8s;z-index:2;pointer-events:none;
+ border-left:60px solid transparent;border-right:60px solid transparent;border-bottom:520px solid rgba(150,80,255,.10);
+ transform:rotate(18deg);transform-origin:top center;filter:blur(4px)}
+#lamp.on ~ #uvBeam{opacity:1}
+#lampGlow{position:absolute;top:-26px;left:50%;width:150px;height:70px;margin-left:-75px;border-radius:50%;
+ background:radial-gradient(ellipse,rgba(160,100,255,.55),transparent 70%);opacity:0;transition:opacity .6s;pointer-events:none}
+#lamp.on #lampGlow{opacity:1}
+
+/* 黑猫 */
+#cat{right:20%;bottom:24%;width:90px;height:64px;z-index:3}
+#catBody{position:absolute;bottom:0;left:0;width:66px;height:34px;border-radius:40% 55% 30% 40%;background:linear-gradient(160deg,#2a2a34,#14141c)}
+#catHead{position:absolute;bottom:16px;right:0;width:36px;height:30px;border-radius:50% 50% 45% 45%;background:#1e1e28}
+#catEarL,#catEarR{position:absolute;bottom:42px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #1e1e28}
+#catEarL{right:26px}#catEarR{right:2px}
+#catEyeL,#catEyeR{position:absolute;bottom:26px;width:7px;height:9px;border-radius:50%;background:#b6e34a;box-shadow:0 0 6px #b6e34a}
+#catEyeL{right:23px}#catEyeR{right:9px}
+#catTail{position:absolute;bottom:2px;left:-20px;width:34px;height:12px;border-radius:10px;background:#1e1e28;transform:rotate(-30deg)}
+#paws{position:absolute;bottom:-4px;left:8px;right:8px;height:12px}
+#paws i{position:absolute;bottom:0;width:11px;height:9px;border-radius:40%;background:#1a1a24;box-shadow:inset 0 -2px 0 rgba(200,215,255,.15)}
+#paws i:nth-child(1){left:2px}#paws i:nth-child(2){left:18px}#paws i:nth-child(3){left:40px}#paws i:nth-child(4){left:56px}
+#catBlink{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:14px;opacity:.7;animation:tail 2.4s infinite}
+@keyframes tail{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* HUD */
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:14px;align-items:center;padding:10px 18px;z-index:20;pointer-events:none}
+#hud .box{background:rgba(10,16,36,.82);border:1px solid rgba(140,170,255,.25);border-radius:8px;padding:6px 14px;font-size:15px;letter-spacing:1px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#hintBtn{margin-left:auto;pointer-events:auto;cursor:pointer;color:#f5d97a;border-color:rgba(245,217,122,.4)}
+#hintBtn:hover{background:rgba(245,217,122,.15)}
+#inv{position:absolute;bottom:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:10px;padding:0 18px;z-index:20;
+ background:linear-gradient(180deg,rgba(8,12,26,.4),rgba(6,9,20,.9));border-top:1px solid rgba(140,170,255,.2)}
+#invTitle{font-size:13px;letter-spacing:3px;color:rgba(200,215,255,.6)}
+.slot{width:44px;height:44px;border-radius:8px;border:1px solid rgba(140,170,255,.3);background:rgba(20,28,55,.8);
+ display:flex;align-items:center;justify-content:center;font-size:24px;transition:box-shadow .2s,transform .2s}
+.slot.filled{cursor:pointer;box-shadow:0 0 10px rgba(160,190,255,.25)}
+.slot.filled:hover{transform:translateY(-3px)}
+.slot.sel{border-color:#f5d97a;box-shadow:0 0 14px rgba(245,217,122,.5)}
+#msg{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);max-width:80vw;z-index:20;
+ background:rgba(8,12,26,.88);border:1px solid rgba(140,170,255,.3);border-radius:10px;padding:10px 22px;
+ font-size:16px;letter-spacing:1px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.5);transition:opacity .3s;white-space:pre-line}
+#msg.warn{border-color:rgba(255,120,120,.5);color:#ffb3b3}
+#msg.good{border-color:rgba(120,255,160,.4);color:#b6ffd0}
+
+/* 弹窗 */
+.modal{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.72)}
+.modal.show{display:flex}
+.panel{background:linear-gradient(180deg,#121a36,#0a0f22);border:1px solid rgba(150,180,255,.35);border-radius:14px;
+ padding:28px 34px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.7),0 0 30px rgba(120,150,255,.12);min-width:300px}
+.panel h3{margin-bottom:14px;letter-spacing:3px;color:#dfe8ff}
+.panel p{font-size:14px;color:#9fb2d8;margin-bottom:12px;line-height:1.7}
+.btn{display:inline-block;margin-top:10px;padding:10px 30px;border-radius:8px;border:1px solid rgba(150,180,255,.4);
+ background:rgba(30,42,80,.8);color:#cfe0ff;font-size:16px;letter-spacing:2px;cursor:pointer;transition:background .2s}
+.btn:hover{background:rgba(60,80,140,.8)}
+.btn.gold{border-color:rgba(245,217,122,.5);color:#f5d97a}
+.btn.gold:hover{background:rgba(245,217,122,.14)}
+#keypadDisp{font-size:32px;letter-spacing:10px;background:#0a0f22;border:1px solid rgba(150,180,255,.3);border-radius:8px;
+ padding:8px 20px;margin:0 auto 16px;width:220px;min-height:50px;color:#7dfcff;text-shadow:0 0 10px rgba(125,252,255,.5)}
+.kgrid{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}
+.kgrid .btn{margin:0;padding:12px 0}
+/* 转盘 */
+#dialRing{position:relative;width:200px;height:200px;margin:0 auto 14px;border-radius:50%;
+ background:radial-gradient(circle,#2c3240,#12141c);border:5px solid #3a4152;box-shadow:0 0 24px rgba(120,140,200,.2)}
+#dialRing::before{content:"";position:absolute;top:-14px;left:50%;margin-left:-7px;width:0;height:0;
+ border-left:7px solid transparent;border-right:7px solid transparent;border-top:12px solid #f5d97a;z-index:3}
+.dnum{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#1a1d27;color:#cfe0ff;
+ font-size:13px;line-height:26px;text-align:center;left:50%;top:50%;transform:rotate(var(--a)) translateY(-72px) rotate(calc(var(--a) * -1))}
+#dialRot{position:absolute;inset:0;border-radius:50%;transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+#dialHandle{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;cursor:grab;
+ background:radial-gradient(circle at 40% 35%,#f5d97a,#8a6a20);border:4px solid #5a4512;box-shadow:0 0 16px rgba(245,217,122,.4);z-index:2;
+ display:flex;align-items:center;justify-content:center;font-size:26px;color:#5a4512}
+#dialHandle:active{cursor:grabbing}
+#dialCur{font-size:22px;letter-spacing:6px;color:#7dfcff;margin-bottom:6px;min-height:28px}
+/* 开始/胜利 */
+#startPanel{max-width:560px}
+#startTitle{font-size:34px;letter-spacing:6px;color:#e8ecff;text-shadow:0 0 20px rgba(150,180,255,.6);margin-bottom:6px}
+#startSub{font-size:14px;color:#9fb2d8;margin-bottom:18px;letter-spacing:2px}
+.rules{text-align:left;font-size:14px;line-height:1.9;color:#a8b8dc;background:rgba(20,28,55,.5);border-radius:10px;padding:14px 20px;margin-bottom:6px}
+.rules b{color:#f5d97a}
+#winStats{font-size:18px;line-height:2;color:#dfe8ff;margin-bottom:10px}
+#winTitle{font-size:30px;letter-spacing:5px;color:#7dfcff;text-shadow:0 0 24px rgba(125,252,255,.6);margin-bottom:14px}
+.hidden{display:none!important}
+#vignette{position:absolute;inset:0;z-index:15;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(2,4,10,.75) 100%)}
 </style>
 </head>
 <body>
-<header>
-  <h1>🌙 月光<span>书房</span> · 密室逃脱</h1>
-  <div class="hud"><div>⏱ <span id="time">00:00</span></div><div>👣 步数 <span id="steps">0</span></div><button id="hintBtn">💡 提示</button><button id="resetBtn">↺ 重开</button></div>
-</header>
+<div id="wrap">
+  <div id="wall"></div>
+  <div id="moon"></div>
+  <div id="winlight"></div>
+  <div id="winframe"></div>
+  <div id="floor"></div>
 
-<div id="stage">
-  <div class="wall"></div><div class="floor"></div><div class="moonlight"></div>
-  <div id="doorGlow"></div>
-  <div class="hot" id="window"><span class="tag">窗户 · 月亮</span></div>
-  <div class="hot" id="painting">🌅<div class="code" id="paintCode">4826</div><span class="tag">油画</span></div>
-  <div class="hot" id="clock"><i></i><span class="tag">挂钟 7:35</span></div>
-  <div class="hot" id="vent"><span class="tag">通风口</span></div>
-  <div class="hot" id="shelf">
-    <div class="row"><div class="book" style="background:#c0392b;height:82%"></div><div class="book" style="background:#2471a3;height:95%"></div><div class="book" style="background:#229954;height:74%"></div><div class="book" style="background:#d4ac0d;height:88%"></div><div class="book" style="background:#7d3c98;height:80%"></div></div>
-    <div class="row"><div class="book" style="background:#148f77;height:90%"></div><div class="book" style="background:#ca6f1e;height:76%"></div><div class="book" style="background:#616a6b;height:94%"></div><div class="book" style="background:#922b21;height:84%"></div><div class="book" style="background:#1a5276;height:79%"></div></div>
-    <span class="tag">书架</span>
+  <div id="clock" class="furn" data-id="clock">
+    <div id="clockFace">
+      <div class="clockNums"><b>12</b><b>3</b><b>6</b><b>9</b></div>
+      <div id="clockHand7"></div><div id="clockHandMin"></div>
+      <div id="clockPulse"></div>
+    </div>
+    <div id="pend"></div>
+    <div id="clockLabel">7:35</div>
   </div>
-  <div class="hot" id="plant">🪴<span class="tag">绿植</span></div>
-  <div class="hot" id="cabinet"><span class="tag">上锁的柜子</span></div>
-  <div class="hot" id="desk">
-    <div class="top"></div><div class="body"></div>
-    <div id="lamp">💡</div>
-    <div class="hot" id="drawer">🔢<span class="tag">密码抽屉</span></div>
-    <span class="tag">书桌</span>
+
+  <div id="painting" class="furn" data-id="painting">
+    <div id="paintInner">
+      <div id="paintSun"></div>
+      <div id="paintHill"></div>
+      <div id="paintHill2"></div>
+      <div id="paintMist"></div>
+      <div id="uvCode">4826</div>
+    </div>
   </div>
-  <div class="hot" id="safe"><div class="dial">🧭</div><span class="tag">保险柜 · 转盘锁</span></div>
-  <div class="hot" id="door"><div class="locks" id="doorLocks">🔒<br>🔒</div><div class="knob"></div><span class="tag">大门 · 双重锁</span></div>
-  <div class="hot" id="rug"><span class="tag">地毯</span></div>
-  <div class="hot" id="cat">🐈‍⬛<span class="tag">黑猫</span></div>
+
+  <div id="vent" class="furn" data-id="vent">
+    <div id="ventScrews">◦◦◦◦</div><div id="ventScrews2">◦◦◦◦</div>
+    <div id="ventFUSE">🔌</div>
+  </div>
+
+  <div id="door" class="furn" data-id="door">
+    <div id="doorPanel"></div>
+    <div id="lockGold"></div>
+    <div id="bolt"></div>
+  </div>
+
+  <div id="bookcase" class="furn" data-id="bookcase">
+    <div class="shelf s1"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="shelf s2"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="shelf s3"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div id="cupboard" class="locked furn" data-id="cupboard">
+      <div id="cupDoor1"></div><div id="cupDoor2"></div>
+      <div id="cupHandleH1" class="cupHandle h1"></div><div id="cupHandleH2" class="cupHandle h2"></div>
+      <div id="dialHandleItem">⟳</div>
+    </div>
+    <span class="label" style="bottom:-22px">书柜与柜子</span>
+  </div>
+
+  <div id="desk" class="furn" data-id="desk">
+    <div id="drawer"></div>
+    <div id="drawerKey">🗝️</div>
+    <div id="deskTop"></div><div id="deskLegL"></div><div id="deskLegR"></div>
+  </div>
+
+  <div id="safe" class="furn" data-id="safe">
+    <div id="safeDoor">
+      <div id="dialMount" class="empty"></div>
+      <div id="safeHandle"></div>
+      <div id="safeGold">🔑</div>
+    </div>
+  </div>
+
+  <div id="lamp" class="furn" data-id="lamp">
+    <div id="lampShade"></div>
+    <div id="lampGlow"></div>
+    <div id="fuseSlot">安装保险丝</div>
+    <div id="lampNeck"></div><div id="lampBase"></div>
+  </div>
+  <div id="uvBeam"></div>
+
+  <div id="cat" class="furn" data-id="cat">
+    <div id="catBlink">🐾</div>
+    <div id="catTail"></div><div id="catBody"></div>
+    <div id="catHead"></div><div id="catEarL"></div><div id="catEarR"></div>
+    <div id="catEyeL"></div><div id="catEyeR"></div>
+    <div id="paws"><i></i><i></i><i></i><i></i></div>
+    <span class="label" style="bottom:-20px">四爪黑猫</span>
+  </div>
+
+  <div id="rug" class="furn" data-id="rug"></div>
+  <div id="rugLifted"></div>
+  <div id="screwdriver">🪛</div>
+
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <div class="box" id="timeBox">⏱ 00:00</div>
+    <div class="box" id="stepBox">👣 步数 0</div>
+    <div class="box" id="hintBtn">💡 提示</div>
+  </div>
+
+  <div id="msg">…</div>
+
+  <div id="inv">
+    <div id="invTitle">物品栏</div>
+    <div class="slot" id="slot0"></div><div class="slot" id="slot1"></div>
+    <div class="slot" id="slot2"></div><div class="slot" id="slot3"></div>
+  </div>
+
+  <div class="modal" id="mStart">
+    <div class="panel" id="startPanel">
+      <div id="startTitle">月光书房 · 密室逃脱</div>
+      <div id="startSub">MAKE.FUN 参赛作品 · 逃出月光书房</div>
+      <div class="rules">
+        你被锁在一间洒满月光的书房里。<br>
+        🔍 <b>点击</b>房间里的物件进行调查；<br>
+        🧰 拿到的物品会出现在下方<b>物品栏</b>，在对的地方点击会<b>自动使用</b>；<br>
+        ⏱ 注意右上角的<b>用时</b>与<b>步数</b>，卡住了就点 <b>💡 提示</b>；<br>
+        🚪 大门有<b>双重锁</b>：先开金钥匙锁，再扳开<b>门闩</b>即可逃脱。祝你好运！
+      </div>
+      <div class="btn gold" id="startBtn">开 始 逃 脱</div>
+    </div>
+  </div>
+
+  <div class="modal" id="mKeypad">
+    <div class="panel">
+      <h3>抽屉 · 数字键盘</h3>
+      <p>四位密码，也许和某幅画有关……</p>
+      <div id="keypadDisp">____</div>
+      <div class="kgrid" id="kgrid"></div>
+      <div class="btn" id="kpClose">关 闭</div>
+    </div>
+  </div>
+
+  <div class="modal" id="mDial">
+    <div class="panel">
+      <h3>保险柜 · 转盘锁</h3>
+      <p>三个数字。挂钟停在某刻，黑猫伸出几只爪子，油画里有一个太阳……</p>
+      <div id="dialRot">
+        <div id="dialRing">
+          <div class="dnum" style="--a:0deg">0</div><div class="dnum" style="--a:30deg">1</div>
+          <div class="dnum" style="--a:60deg">2</div><div class="dnum" style="--a:90deg">3</div>
+          <div class="dnum" style="--a:120deg">4</div><div class="dnum" style="--a:150deg">5</div>
+          <div class="dnum" style="--a:180deg">6</div><div class="dnum" style="--a:210deg">7</div>
+          <div class="dnum" style="--a:240deg">8</div><div class="dnum" style="--a:270deg">9</div>
+        </div>
+      </div>
+      <div id="dialHandle">⟳</div>
+      <div id="dialCur">对准：0   已输入：—</div>
+      <div>
+        <div class="btn" id="dialAdd">拨 入</div>
+        <div class="btn gold" id="dialConfirm">确 认</div>
+        <div class="btn" id="dialClose">关 闭</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="mWin">
+    <div class="panel">
+      <div id="winTitle">🎉 逃脱成功！</div>
+      <div id="winStats"></div>
+      <p>月光洒进房间，你推开门，夜风扑面而来。</p>
+      <div class="btn gold" id="againBtn">再 来 一 局</div>
+    </div>
+  </div>
 </div>
-
-<div id="bar">
-  <div id="msg">你醒来时被锁在月光书房里。大门有双重锁，窗户太高爬不出去。仔细搜索房间——线索就藏在明处。点物品选中，再点要用的地方。</div>
-  <div id="inv"><b>🎒 物品栏</b></div>
-</div>
-
-<div class="overlay" id="startOv"><div class="card">
-  <div class="big">🌙🔐</div><h2>月光书房</h2>
-  <p>深夜，你被锁在一间老书房里。<br>大门双重上锁，保险柜、密码抽屉、上锁的柜子层层相扣。<br>找到线索，打开三把锁，在天亮前逃出去！</p>
-  <button id="startBtn" style="font-size:19px;padding:12px 38px">▶ 开始逃脱</button>
-</div></div>
-
-<div class="overlay" id="padOv"><div class="card">
-  <h2>🔢 密码抽屉</h2><p>输入 4 位密码</p>
-  <div id="padDisplay">____</div>
-  <div class="pad" id="pad"></div>
-  <p style="margin-top:14px"><button id="padClose">关闭</button></p>
-</div></div>
-
-<div class="overlay" id="dialOv"><div class="card">
-  <h2>🧭 保险柜转盘</h2><p>转动转盘，依次停在正确的三个数字上。<br>提示：挂钟停在 <b>7:35</b>，黑猫有 <b>4</b> 只爪子，油画里有 <b>1</b> 个太阳。</p>
-  <div id="dialNum">0</div>
-  <div class="dialBtns"><button id="dialMinus">◀ −1</button><button id="dialPlus">+1 ▶</button><button id="dialConfirm">✔ 确认一位</button></div>
-  <div id="dialSeq">已输入：</div>
-  <p><button id="dialClose">关闭</button></p>
-</div></div>
-
-<div class="overlay" id="winOv"><div class="card">
-  <div class="big">🎉🌅</div><h2>逃脱成功！</h2>
-  <p id="winText"></p>
-  <button id="againBtn" style="font-size:18px;padding:12px 36px">↺ 再玩一次</button>
-</div></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const ITEMS={screwdriver:{icon:"🪛",name:"螺丝刀"},fuse:{icon:"🔌",name:"保险丝"},silver:{icon:"🗝️",name:"银钥匙"},crank:{icon:"🎛️",name:"转盘把手"},gold:{icon:"🔑",name:"金钥匙"}};
-let S,selected=null,timer=null,sec=0;
-function fresh(){return{inv:[],steps:0,rug:false,vent:false,lamp:false,drawer:false,cabinet:false,safe:false,doorKey:false,won:false,hints:0}}
-function msg(t){$("msg").textContent=t}
-function step(){S.steps++;$("steps").textContent=S.steps}
-function renderInv(){
-  const inv=$("inv");inv.querySelectorAll(".slot").forEach(e=>e.remove());
-  for(let i=0;i<5;i++){
-    const d=document.createElement("div");d.className="slot";
-    const k=S.inv[i];
-    if(k){d.classList.add("full");if(selected===k)d.classList.add("sel");d.innerHTML=ITEMS[k].icon+"<small>"+ITEMS[k].name+"</small>";
-      d.onclick=()=>{selected=selected===k?null:k;renderInv();if(selected)msg("已选中【"+ITEMS[k].name+"】，再点要用的地方。")};}
-    inv.appendChild(d);
+"use strict";
+(function(){
+  var S = {
+    started:false, over:false, t0:0, timer:null, steps:0,
+    inv:[], sel:-1,
+    hasScrew:false, hasFuse:false, hasSilver:false, hasHandle:false, hasGold:false,
+    lampOn:false, ventOpen:false, drawerOpen:false, cupOpen:false, safeOpen:false,
+    dialOn:false, doorLockOpen:false, boltOpen:false, rugOpen:false, uvSeen:false
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  var msgEl = $("msg");
+  var msgTimer = null;
+  function say(text, cls){
+    msgEl.textContent = text;
+    msgEl.className = cls || "";
+    msgEl.style.opacity = 1;
+    if (msgTimer) clearTimeout(msgTimer);
+    msgTimer = setTimeout(function(){ msgEl.style.opacity = 0; }, 4200);
   }
-}
-function give(k,text){if(!S.inv.includes(k)){S.inv.push(k);renderInv()}msg(text)}
-function use(k){return selected===k||S.inv.includes(k)}
-function consume(k){S.inv=S.inv.filter(x=>x!==k);if(selected===k)selected=null;renderInv()}
+  function step(){ S.steps++; $("stepBox").textContent = "👣 步数 " + S.steps; }
+  function tick(){
+    var s = Math.floor((Date.now() - S.t0) / 1000);
+    var m = Math.floor(s / 60), r = s % 60;
+    $("timeBox").textContent = "⏱ " + (m<10?"0":"") + m + ":" + (r<10?"0":"") + r;
+  }
+  function fmt(s){ var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
 
-const actions={
-  rug(){step();if(S.rug)return msg("地毯下已经空了。");S.rug=true;$("rug").classList.add("lifted");
-    give("screwdriver","掀开地毯，下面藏着一把【螺丝刀】！谁会把工具藏这儿……")},
-  vent(){step();if(S.vent)return msg("通风口里只剩灰尘了。");
-    if(!use("screwdriver"))return msg("通风口的盖板用螺丝固定着，徒手打不开。需要工具。");
-    S.vent=true;give("fuse","用螺丝刀卸下盖板，里面有一根【保险丝】。书桌上的台灯好像正缺这个。")},
-  desk(){step();if(S.lamp)return msg("紫外台灯亮着，油画上的荧光数字清晰可见。");
-    if(!use("fuse"))return msg("台灯不亮，底座写着「紫外灯」。检查一下——保险丝烧断了。");
-    S.lamp=true;consume("fuse");$("lamp").classList.add("on");$("painting").classList.add("revealed");
-    msg("装上保险丝，紫外灯亮起！油画上浮现出荧光数字：4 8 2 6。这一定是某个密码。")},
-  drawer(e){e.stopPropagation();step();if(S.drawer)return msg("抽屉已经打开，里面空了。");
-    $("padOv").classList.add("show");padBuf="";drawPad()},
-  cabinet(){step();if(S.cabinet)return msg("柜子开着，里面只剩旧报纸。");
-    if(!use("silver"))return msg("柜子锁着，锁孔是银色的。需要一把银钥匙。");
-    S.cabinet=true;consume("silver");$("cabinet").classList.add("open");
-    give("crank","银钥匙打开柜子，里面是保险柜的【转盘把手】——没有它，转盘转不动。")},
-  safe(){step();if(S.safe)return msg("保险柜开着，里面空了。");
-    if(!use("crank"))return msg("保险柜的转盘缺了把手，纹丝不动。把手应该藏在房间某处。");
-    $("dialOv").classList.add("show");dialVal=0;dialSeq=[];drawDial()},
-  door(){step();if(S.won)return;
-    if(!S.inv.includes("gold"))return msg("大门双重锁：一把金色锁孔，一把银色锁孔。金钥匙还没找到。");
-    if(selected!=="gold"&&S.inv.includes("gold")&&!S.doorKey){/* allow auto */}
-    S.won=true;clearInterval(timer);$("door").classList.add("open");$("doorGlow").classList.add("on");
-    $("doorLocks").innerHTML="🔓<br>🔓";
-    msg("金钥匙转动，双重锁咔哒打开——天亮了，你自由了！");
-    const mm=String(Math.floor(sec/60)).padStart(2,"0"),ss=String(sec%60).padStart(2,"0");
-    $("winText").innerHTML="你用时 <b>"+mm+":"+ss+"</b>，走了 <b>"+S.steps+"</b> 步，用了 <b>"+S.hints+"</b> 次提示。<br>黑猫跟着你一起溜了出去。🐈‍⬛";
-    setTimeout(()=>$("winOv").classList.add("show"),1100)},
-  painting(){step();msg(S.lamp?"油画在紫外灯下显出数字 4826。":"一幅日出油画，颜料有点反光，像是涂过什么特殊的东西。")},
-  clock(){step();msg("挂钟停在 7:35，秒针不动了。时间像是被谁故意定格的——7 和 35，也许有用。")},
-  window(){step();msg("窗外月亮正圆，窗框焊死了。月光洒在地毯上，地毯边缘有点翘起。")},
-  shelf(){step();msg("书架上多是天文和密码学旧书。一本《月光下的密码》被抽出了一半——可惜里面没有夹层。")},
-  plant(){step();msg("绿植的土很干，花盆底下只有一张写着「浇水！」的便签。")},
-  cat(){step();msg("黑猫盯着你，抬起一只爪子舔了舔。它有 4 只爪子，尾巴尖是白色的。")},
-};
-["rug","vent","desk","cabinet","safe","door","painting","clock","window","shelf","plant","cat"].forEach(id=>$(id).onclick=actions[id]);
-$("drawer").onclick=actions.drawer;
+  /* 物品栏 */
+  var ICON = { screw:"🪛", fuse:"🔌", silver:"🗝️", handle:"⟳", gold:"🔑" };
+  var NAME = { screw:"螺丝刀", fuse:"保险丝", silver:"银钥匙", handle:"转盘把手", gold:"金钥匙" };
+  var FLAG = { screw:"hasScrew", fuse:"hasFuse", silver:"hasSilver", handle:"hasHandle", gold:"hasGold" };
+  function addItem(k){
+    if (S.inv.indexOf(k) >= 0) return;
+    S.inv.push(k);
+    S[FLAG[k]] = true;
+    var el = $("slot" + (S.inv.length - 1));
+    el.textContent = ICON[k];
+    el.classList.add("filled");
+    el.dataset.k = k;
+    say("获得了「" + NAME[k] + "」，已放入物品栏。", "good");
+  }
+  function useItem(k){
+    var i = S.inv.indexOf(k);
+    if (i < 0) return false;
+    S.inv.splice(i, 1);
+    S[FLAG[k]] = false;
+    for (var n = 0; n < 4; n++){
+      var el = $("slot" + n);
+      if (el.classList.contains("filled")){
+        el.className = "slot";
+        el.textContent = "";
+        delete el.dataset.k;
+      }
+    }
+    S.inv.forEach(function(k2, n2){
+      var el2 = $("slot" + n2);
+      el2.textContent = ICON[k2];
+      el2.classList.add("filled");
+      el2.dataset.k = k2;
+    });
+    S.sel = -1;
+    return true;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".slot"), function(el){
+    el.addEventListener("click", function(){
+      if (!el.classList.contains("filled")) return;
+      S.sel = (S.sel === el.dataset.k) ? -1 : el.dataset.k;
+      Array.prototype.forEach.call(document.querySelectorAll(".slot"), function(e2){
+        e2.classList.toggle("sel", e2 === el && S.sel !== -1);
+      });
+      if (S.sel !== -1) say("已选中「" + NAME[el.dataset.k] + "」，点击场景中合适的位置使用。");
+    });
+  });
 
-/* keypad */
-let padBuf="";
-const pad=$("pad");
-[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].forEach(n=>{
-  const b=document.createElement("button");b.textContent=n;
-  b.onclick=()=>{if(n==="C")padBuf="";else if(n==="⌫")padBuf=padBuf.slice(0,-1);
-    else if(padBuf.length<4)padBuf+=n;drawPad();
-    if(padBuf.length===4){if(padBuf==="4826"){S.drawer=true;$("drawer").classList.add("open");$("drawer").firstChild.textContent="🗝️";
-      $("padOv").classList.remove("show");give("silver","密码正确！抽屉弹开，里面躺着一把【银钥匙】。");}
-      else{msg("密码错误，抽屉纹丝不动。想想油画上的数字……");padBuf="";drawPad()}}};
-  pad.appendChild(b);
-});
-function drawPad(){$("padDisplay").textContent=(padBuf+"____").slice(0,4)}
-$("padClose").onclick=()=>$("padOv").classList.remove("show");
+  /* 计时与开始 */
+  function startGame(){
+    S.started = true; S.t0 = Date.now(); S.timer = setInterval(tick, 500);
+    $("mStart").classList.remove("show");
+    say("月光洒满书房。点击房间里的物件开始调查吧——先从地毯下面找找看？");
+  }
+  $("startBtn").addEventListener("click", startGame);
+  $("againBtn").addEventListener("click", function(){ location.reload(); });
+  $("hintBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    if (!S.started || S.over){ return; }
+    step();
+    say(hint(), "");
+  });
+  function hint(){
+    if (!S.hasScrew) return "房间里那张地毯有点鼓……点击地毯掀开看看下面藏了什么。";
+    if (!S.ventOpen) return "从物品栏看看，工具可以拆开墙角的通风口——点通风口试试。";
+    if (!S.lampOn) return "通风口里有保险丝，坏掉的紫外台灯正需要它。拿上保险丝点台灯。";
+    if (!S.uvSeen) return "台灯亮了！用紫外光照照墙上的油画，也许有看不见的字。";
+    if (!S.drawerOpen) return "书桌抽屉有数字键盘，油画里的荧光密码就是钥匙。";
+    if (!S.cupOpen) return "抽屉里的银钥匙，大概配得上书柜下层那把锁。";
+    if (!S.hasHandle) return "柜子里有个转盘把手，保险柜正缺它。";
+    if (!S.safeOpen) return "给保险柜装上把手，再想想：挂钟 7:35、黑猫 4 只爪、画里 1 个太阳……";
+    if (!S.doorLockOpen) return "金钥匙就差最后一步——去开大门的锁吧！";
+    if (!S.boltOpen) return "金锁开了！再扳开门上的门闩，就能逃出去了！";
+    return "似乎所有线索都用完了，检查一下还有没有漏掉的地方。";
+  }
 
-/* dial: code 7-4-1 (clock 7, cat 4 paws, 1 sun) */
-let dialVal=0,dialSeq=[];
-function drawDial(){$("dialNum").textContent=dialVal;$("dialSeq").textContent="已输入："+dialSeq.join(" - ")}
-$("dialPlus").onclick=()=>{dialVal=(dialVal+1)%10;drawDial()};
-$("dialMinus").onclick=()=>{dialVal=(dialVal+9)%10;drawDial()};
-$("dialConfirm").onclick=()=>{dialSeq.push(dialVal);drawDial();
-  if(dialSeq.length===3){
-    if(dialSeq.join("")==="741"){S.safe=true;$("safe").classList.add("open");consume("crank");
-      $("dialOv").classList.remove("show");give("gold","转盘咔哒一声，保险柜打开——里面是【金钥匙】！快去开大门！");}
-    else{msg("转盘弹回原位，顺序不对。线索：挂钟、黑猫、油画。");dialSeq=[];drawDial()}}};
-$("dialClose").onclick=()=>$("dialOv").classList.remove("show");
+  /* 交互 */
+  function openDialWindow(){ $("mDial").classList.add("show"); }
+  function closeModals(){ document.querySelectorAll(".modal").forEach(function(m){ if(m.id!=="mStart"&&m.id!=="mWin") m.classList.remove("show"); }); }
 
-const HINTS=["先搜房间的边边角角，地毯下面看看。","螺丝刀能开通风口。","通风口里的保险丝，能修好书桌上的紫外台灯。","紫外灯照油画，数字就是抽屉密码。","抽屉里的银钥匙开柜子，柜子里是保险柜把手。","保险柜密码藏在明处：挂钟的 7、黑猫 4 只爪、油画 1 个太阳。","金钥匙开大门，逃出去！"];
-$("hintBtn").onclick=()=>{const i=Math.min(S.hints,HINTS.length-1);S.hints++;msg("💡 提示："+HINTS[i])};
+  /* 转盘 */
+  var dialCur = 0, dialSeq = [];
+  var ROT = $("dialRot");
+  function renderDial(){
+    ROT.style.transform = "rotate(" + (-dialCur * 36) + "deg)";
+    $("dialCur").textContent = "对准：" + dialCur + "   已输入：" + (dialSeq.join("-") || "—");
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".dnum"), function(d){
+    d.addEventListener("click", function(e){
+      e.stopPropagation();
+      dialCur = parseInt(d.textContent, 10);
+      renderDial();
+    });
+  });
+  $("dialAdd").addEventListener("click", function(){
+    step();
+    dialSeq.push(dialCur);
+    if (dialSeq.length > 3) dialSeq = dialSeq.slice(-3);
+    renderDial();
+    if (dialSeq.length === 3){
+      if (dialSeq.join("-") === "7-4-1"){ closeModals(); openSafe(); }
+      else {
+        say("转盘「" + dialSeq.join("-") + "」……咔哒一声，纹丝不动。再想想那三个线索。", "warn");
+        dialSeq = []; renderDial();
+      }
+    } else {
+      say("已拨入第 " + dialSeq.length + " 位数字 " + dialCur + "。");
+    }
+  });
+  $("dialConfirm").addEventListener("click", function(){
+    step();
+    if (dialSeq.length === 3 && dialSeq.join("-") === "7-4-1"){ closeModals(); openSafe(); }
+    else if (dialSeq.length < 3){ say("转盘上只拨了 " + dialSeq.length + " 个数字，还差 " + (3 - dialSeq.length) + " 个。", "warn"); }
+    else {
+      say("转盘「" + dialSeq.join("-") + "」……咔哒一声，纹丝不动。再想想那三个线索。", "warn");
+      dialSeq = []; renderDial();
+    }
+  });
+  $("dialClose").addEventListener("click", function(){ dialSeq = []; renderDial(); closeModals(); });
 
-function start(){
-  S=fresh();selected=null;sec=0;$("steps").textContent=0;$("time").textContent="00:00";
-  ["rug","painting","cabinet","safe","door"].forEach(id=>$(id).classList.remove("lifted","revealed","open"));
-  $("lamp").classList.remove("on");$("doorGlow").classList.remove("on");
-  $("drawer").classList.remove("open");$("drawer").firstChild.textContent="🔢";
-  $("doorLocks").innerHTML="🔒<br>🔒";
-  document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show"));
-  renderInv();
-  msg("你醒来时被锁在月光书房里。大门有双重锁，仔细搜索房间——线索就藏在明处。");
-  clearInterval(timer);timer=setInterval(()=>{sec++;$("time").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")},1000);
-}
-$("startBtn").onclick=start;$("resetBtn").onclick=start;$("againBtn").onclick=start;
-S=fresh();renderInv();$("startOv").classList.add("show");
+  /* 数字键盘 */
+  var kpBuf = "";
+  function renderKp(){ $("keypadDisp").textContent = kpBuf.length ? kpBuf : "____"; }
+  (function buildKeypad(){
+    var g = $("kgrid");
+    ["1","2","3","4","5","6","7","8","9","清除","0","确定"].forEach(function(t){
+      var d = document.createElement("div");
+      d.className = "btn"; d.textContent = t;
+      d.addEventListener("click", function(){
+        step();
+        if (t === "清除"){ kpBuf = ""; renderKp(); return; }
+        if (t === "确定"){
+          if (kpBuf === "4826"){
+            closeModals(); kpBuf = "";
+            $("drawer").classList.add("open");
+            S.drawerOpen = true;
+            addItem("silver");
+            $("drawer").parentElement.classList.add("used");
+            say("抽屉「咔哒」弹开！里面躺着一把银钥匙。", "good");
+          } else {
+            say("密码错误，抽屉纹丝不动。（输入：" + (kpBuf||"空") + "）", "warn");
+            kpBuf = ""; renderKp();
+          }
+          return;
+        }
+        if (kpBuf.length < 4){ kpBuf += t; renderKp(); }
+      });
+      g.appendChild(d);
+    });
+  })();
+  $("kpClose").addEventListener("click", function(){ kpBuf = ""; renderKp(); closeModals(); });
+
+  function openSafe(){
+    S.safeOpen = true;
+    $("safe").classList.add("open", "used");
+    addItem("gold");
+    say("7-4-1！保险柜弹开，一把沉甸甸的金钥匙躺在里面！", "good");
+  }
+
+  function handleVent(){
+    step();
+    if (S.ventOpen){ say("通风口已经打开了。"); return; }
+    if (S.hasScrew){
+      useItem("screw");
+      S.ventOpen = true;
+      $("vent").classList.add("open", "used");
+      setTimeout(function(){ addItem("fuse"); }, 250);
+    } else {
+      say("通风口被四颗螺丝拧得死死的，需要一把螺丝刀。", "warn");
+    }
+  }
+  function handleRug(){
+    step();
+    if (S.rugOpen){ say("地毯已经掀开了。"); return; }
+    S.rugOpen = true;
+    $("rug").classList.add("used");
+    $("rug").style.opacity = 0;
+    $("rugLifted").style.opacity = 1;
+    $("screwdriver").classList.add("show");
+    setTimeout(function(){
+      $("screwdriver").classList.remove("show");
+      addItem("screw");
+      $("screwdriver").style.opacity = 0;
+    }, 900);
+    say("掀起地毯——下面藏着一把螺丝刀！", "good");
+  }
+  function handleLamp(){
+    step();
+    if (S.lampOn){ say("紫外台灯正亮着幽幽紫光。"); return; }
+    if (S.hasFuse){
+      useItem("fuse");
+      S.lampOn = true;
+      $("lamp").classList.add("on", "used");
+      $("painting").classList.add("uv");
+      say("保险丝装好了！台灯射出幽幽紫光……", "good");
+      setTimeout(function(){ say("紫光照在油画上——画里浮现出荧光数字：4826！", "good"); S.uvSeen = true; }, 1400);
+    } else {
+      say("这盏紫外台灯坏了，指示灯不亮。也许换个保险丝就好了。", "warn");
+    }
+  }
+  function handlePainting(){
+    step();
+    if (!S.lampOn){ say("一幅月夜风景画。画里的太阳有点奇怪……也许需要特殊的光才能看出名堂。"); return; }
+    S.uvSeen = true;
+    say("紫光下，油画浮现出荧光数字：4826。快去抽屉的键盘上试试！", "good");
+  }
+  function handleDrawer(){
+    step();
+    if (S.drawerOpen){ say("抽屉已经空了。"); return; }
+    $("mKeypad").classList.add("show");
+    say("抽屉上有个四位数字键盘。");
+  }
+  function handleCupboard(){
+    step();
+    if (S.cupOpen){ say("柜子已经打开了。"); return; }
+    if (S.hasSilver){
+      useItem("silver");
+      S.cupOpen = true;
+      $("cupboard").classList.remove("locked");
+      $("cupboard").classList.add("open", "used");
+      setTimeout(function(){ addItem("handle"); }, 300);
+      say("银钥匙「咔哒」一声打开柜锁——柜门里有个金属转盘把手！", "good");
+    } else {
+      say("柜子上着锁，锁孔是银色的。也许需要一把银钥匙。", "warn");
+    }
+  }
+  function handleSafe(){
+    step();
+    if (S.safeOpen){ say("保险柜已经空了。"); return; }
+    if (S.hasHandle){
+      useItem("handle");
+      S.dialOn = true;
+      $("dialMount").classList.remove("empty");
+      $("dialMount").classList.add("has");
+      openDialWindow();
+      say("把手装上了！转动转盘，输入三位数字。");
+    } else {
+      say("保险柜的转盘锁缺个把手，光用手拧不动。", "warn");
+    }
+  }
+  function handleDoor(){
+    step();
+    if (S.boltOpen){ return; }
+    if (S.hasGold){
+      if (!S.doorLockOpen){
+        useItem("gold");
+        S.doorLockOpen = true;
+        $("lockGold").classList.add("open");
+        say("金钥匙插入金锁，「咔哒」——第一重锁开了！还剩门闩！", "good");
+        return;
+      }
+    }
+    if (S.doorLockOpen && !S.boltOpen){
+      S.boltOpen = true;
+      $("bolt").classList.add("on");
+      win();
+      return;
+    }
+    say("大门被双重锁死：一把金锁，一道门闩。", "warn");
+  }
+  function handleClock(){ step(); say("挂钟停在了 7:35。指针的形状有点像……一个数字？"); }
+  function handleCat(){ step(); say("黑猫慵懒地看了你一眼——它有 4 只爪子。"); }
+  function handleBookcase(){ step(); say("书架上堆满了旧书，下层有个上锁的小柜子。"); }
+  function handleDesk(){ step(); say("书桌的抽屉锁着，上面有个数字键盘。"); }
+
+  var HANDLERS = {
+    clock:handleClock, painting:handlePainting, vent:handleVent, door:handleDoor,
+    bookcase:handleBookcase, desk:handleDrawer, safe:handleSafe, lamp:handleLamp,
+    cat:handleCat, rug:handleRug
+  };
+  Array.prototype.forEach.call(document.querySelectorAll(".furn"), function(el){
+    el.addEventListener("click", function(e){
+      if (!S.started || S.over) return;
+      e.stopPropagation();
+      var id = el.dataset.id;
+      if (id === "cupboard") return; /* 柜子有独立监听器，避免双触发 */
+      if (HANDLERS[id]) HANDLERS[id]();
+    });
+  });
+  $("cupboard").addEventListener("click", function(e){
+    e.stopPropagation();
+    if (!S.started || S.over) return;
+    handleCupboard();
+  });
+
+  function win(){
+    S.over = true;
+    clearInterval(S.timer);
+    var s = Math.floor((Date.now() - S.t0) / 1000);
+    $("winStats").innerHTML = "⏱ 用时：<b>" + fmt(s) + "</b> &nbsp;&nbsp; 👣 步数：<b>" + S.steps + "</b>";
+    $("mWin").classList.add("show");
+  }
+  $("bolt").addEventListener("click", function(e){
+    e.stopPropagation();
+    if (!S.started || S.over) return;
+    handleDoor();
+  });
+  $("lockGold").addEventListener("click", function(e){
+    e.stopPropagation();
+    if (!S.started || S.over) return;
+    if (S.hasGold && !S.doorLockOpen){ handleDoor(); }
+    else if (S.doorLockOpen){ say("金锁已经开了。点门闩，扳开就能出去！"); }
+    else { say("大门的金锁需要一把金钥匙。", "warn"); }
+  });
+
+  /* 键盘数字键 */
+  document.addEventListener("keydown", function(e){
+    if (!$("mKeypad").classList.contains("show")){
+      if (/^[0-9]$/.test(e.key) && S.started && !S.over){ /* 场景快捷输入无效 */ }
+      return;
+    }
+    step();
+    if (/^[0-9]$/.test(e.key) && kpBuf.length < 4){ kpBuf += e.key; renderKp(); }
+    else if (e.key === "Backspace"){ kpBuf = kpBuf.slice(0, -1); renderKp(); }
+    else if (e.key === "Enter"){
+      if (kpBuf === "4826"){
+        closeModals(); kpBuf = "";
+        $("drawer").classList.add("open"); S.drawerOpen = true;
+        addItem("silver");
+        say("抽屉「咔哒」弹开！里面躺着一把银钥匙。", "good");
+      } else {
+        say("密码错误。（输入：" + (kpBuf||"空") + "）", "warn");
+        kpBuf = ""; renderKp();
+      }
+    }
+    else if (e.key === "Escape"){ kpBuf = ""; renderKp(); closeModals(); }
+  });
+
+  /* 初始状态 */
+  $("mStart").classList.add("show");
+  renderKp(); renderDial();
+})();
 </script>
 </body>
 </html>
